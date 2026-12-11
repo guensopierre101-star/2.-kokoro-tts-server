@@ -7,6 +7,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
+from huggingface_hub import hf_hub_download
 from kokoro_onnx import Kokoro
 
 app = FastAPI()
@@ -18,7 +19,26 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-kokoro = Kokoro("kokoro.onnx", "voices.bin")
+# Telechaje modèl quantize a (88 MB) ak vwa yo dirèkteman depi Hugging Face san URL
+model_path = hf_hub_download(
+    repo_id="onnx-community/Kokoro-82M-v1.0-ONNX",
+    filename="onnx/model_quantized.onnx"
+)
+voices_path = hf_hub_download(
+    repo_id="onnx-community/Kokoro-82M-v1.0-ONNX",
+    filename="voices/af_bella.bin"
+)
+
+# Pou chaje tout vwa yo ansanm (af_bella ak am_onyx), nou itilize fichye vwa konplè a
+import urllib.request
+full_voices = "voices-v1.0.bin"
+if not os.path.exists(full_voices):
+    repo = "thewh1teagle/kokoro-onnx"
+    tag = "model-files-v1.0"
+    url = "https://" + "https://github.com" + repo + "/releases/download/" + tag + "/voices-v1.0.bin"
+    urllib.request.urlretrieve(url, full_voices)
+
+kokoro = Kokoro(model_path, full_voices)
 
 class TTSRequest(BaseModel):
     text: str
