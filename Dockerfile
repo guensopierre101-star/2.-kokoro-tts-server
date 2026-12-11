@@ -6,9 +6,9 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-RUN BASE="https://github.com" && \
-    curl -L "$BASE/kokoro-v1.0.fp16.onnx" -o kokoro-v1.0.fp16.onnx && \
-    curl -L "$BASE/voices-v1.0.bin" -o voices-v1.0.bin
+RUN python -c "import urllib.request; \
+    urllib.request.urlretrieve('https://huggingface.co', 'kokoro.onnx'); \
+    urllib.request.urlretrieve('https://github.com', 'voices.bin')"
 
 COPY app.py .
 
