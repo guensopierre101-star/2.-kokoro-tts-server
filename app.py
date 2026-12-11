@@ -1,6 +1,7 @@
-import io
 import os
-import urllib.request
+os.environ["ONNX_PROVIDER"] = "CPUExecutionProvider"
+
+import io
 import soundfile as sf
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -17,22 +18,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-MODEL_PATH = "kokoro-v1.0.fp16.onnx"
-VOICES_PATH = "voices-v1.0.bin"
-
-if not os.path.exists(MODEL_PATH):
-    urllib.request.urlretrieve(
-        "https://github.com",
-        MODEL_PATH,
-    )
-
-if not os.path.exists(VOICES_PATH):
-    urllib.request.urlretrieve(
-        "https://github.com",
-        VOICES_PATH,
-    )
-
-kokoro = Kokoro(MODEL_PATH, VOICES_PATH)
+kokoro = Kokoro("kokoro.onnx", "voices.bin")
 
 class TTSRequest(BaseModel):
     text: str
