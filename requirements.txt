@@ -2,4 +2,3 @@ fastapi
 uvicorn
 kokoro-onnx
 soundfile
-huggingface_hub
