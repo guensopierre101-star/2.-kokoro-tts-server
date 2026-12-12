@@ -44,19 +44,13 @@ class TTSRequest(BaseModel):
     speed: float = 1.0
 
 
-@app.get("/")
-def home():
-    return {"status": "Kokoro TTS API pare!"}
-
-
-@app.post("/tts")
-def generate_tts(req: TTSRequest):
-    if not req.text.strip():
+def make_wav(text: str, voice: str, speed: float) -> io.BytesIO:
+    if not text.strip():
         raise HTTPException(status_code=400, detail="Tèks la vid")
 
     try:
         samples, sample_rate = kokoro.create(
-            req.text, voice=req.voice, speed=req.speed, lang="en-us"
+            text, voice=voice, speed=speed, lang="en-us"
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Erè TTS: {e}")
@@ -64,5 +58,22 @@ def generate_tts(req: TTSRequest):
     buffer = io.BytesIO()
     sf.write(buffer, samples, sample_rate, format="WAV")
     buffer.seek(0)
+    return buffer
 
+
+@app.get("/")
+def home():
+    return {"status": "Kokoro TTS API pare!"}
+
+
+@app.post("/tts")
+def generate_tts(req: TTSRequest):
+    buffer = make_wav(req.text, req.voice, req.speed)
+    return StreamingResponse(buffer, media_type="audio/wav")
+
+
+# Pou tès senp nan navigatè (telefòn): /speak?text=Hello
+@app.get("/speak")
+def speak(text: str = "Hello, how are you today?", voice: str = "af_bella", speed: float = 1.0):
+    buffer = make_wav(text, voice, speed)
     return StreamingResponse(buffer, media_type="audio/wav")
